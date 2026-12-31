@@ -1,94 +1,82 @@
-# BoostPro - Advanced Gaming Performance Optimizer
+# BoostPro — Honest Windows Optimizer
 
-**Created by Skeeter**
-**Triple Threat Tactical Gaming Community**
+**Created by Skeeter · Triple Threat Tactical Gaming Community**
 
----
+BoostPro frees RAM and CPU by stopping background services, closing listed
+background apps, and applying documented Windows tweaks. Version 1.1.0 was
+rebuilt around one rule: **every change records the prior state first, and
+Restore puts back exactly that state** — services that were off stay off,
+registry values that didn't exist are removed again, your old power plan
+comes back.
 
-## What is BoostPro?
+No guaranteed FPS numbers. Anyone promising those is guessing about your PC.
+BoostPro instead shows you before/after measurements so you can judge for
+yourself.
 
-BoostPro is a powerful Windows optimization tool designed to maximize your gaming performance by freeing up RAM, CPU, and system resources. With one click, it disables unnecessary services, kills bloatware, and applies proven performance tweaks used by competitive gamers.
+## Profiles
 
-## Features
+- **Safe (default)** — low side effects, fully reversible: stop a short list
+  of genuinely idle services, clear temp files older than a day, disable
+  background apps, reduce telemetry/advertising ID.
+- **Gaming** — adds Game DVR capture off, visual effects reduced, GPU
+  hardware scheduling, High Performance power plan, startup items disabled,
+  MMCSS Games profile, foreground-game priority, and a held 0.5 ms timer
+  resolution while BoostPro stays open.
+- **Aggressive** — everything above plus things with real trade-offs, each
+  labeled: closing listed background apps (asks first, shows the exact list),
+  Nagle/network tweaks, core parking off, Ultimate Performance, standby
+  purge, memory-compression off. Read the labels. Some of these can make a
+  given PC slower — that's why they're not defaults.
 
-### Memory Optimization
-- **Clear Standby RAM** - Reclaims gigabytes of cached memory
-- **Force Garbage Collection** - Cleans up .NET memory
-- **Disable Memory Compression** - Stops Windows from using CPU to compress RAM
-- **Kill Bloatware Processes** - Terminates 30+ known resource hogs
+Every tweak in the app carries a risk label and an expected-effect tooltip.
 
-### Gaming Performance
-- **Ultimate Performance Power Plan** - Hidden Windows power plan with zero compromises
-- **Disable Game DVR/Game Bar** - Removes Xbox overlay that causes stuttering
-- **Disable Fullscreen Optimizations** - Forces true exclusive fullscreen for lower latency
-- **Max Timer Resolution (0.5ms)** - Reduces input lag by 10-15ms
-- **Disable CPU Core Parking** - Keeps all cores active to prevent micro-stutters
-- **GPU Hardware Scheduling** - Lets your GPU manage its own memory
+## What each tweak actually does
 
-### Network Optimization
-- **Disable Nagle's Algorithm** - Sends packets immediately for lower ping
-- **TCP Optimizations** - TcpAckFrequency, TCPNoDelay, TcpDelAckTicks
-- **Disable Network Throttling** - Removes Windows' 10% CPU reservation
+| Tweak | Real effect | Trade-off |
+|---|---|---|
+| Stop services | Frees whatever RAM/CPU they used | Tiered lists; Aggressive pauses printing/Office & Windows Update transfers. Windows Hello and RemoteRegistry are never touched |
+| Clear temp files (>1 day) | Frees disk space | No in-game effect |
+| Disable startup items | Faster sign-in, less background load | Those apps won't auto-start until Restore |
+| Background apps off | Small RAM/CPU saving | UWP apps won't run when closed |
+| Visual effects reduced | Less DWM/GPU animation work | Windows looks plainer |
+| Game DVR off | Stops background recording overhead | No Xbox clip capture |
+| Fullscreen optimizations off | Can cut input latency | Can hurt some games; test per game |
+| GPU hardware scheduling | May cut latency on supported GPUs | Restart required; old drivers may glitch |
+| High/Ultimate Performance | CPU boosts sooner, stays higher | More heat and power |
+| Core parking off | Fewer core wake-up stutters | Higher idle power/heat |
+| Timer resolution hold | 0.5 ms while BoostPro is open | Reverts when BoostPro closes; benefit varies |
+| Foreground game priority | More CPU share under contention | Only the focused game; Above Normal, not High |
+| Nagle off (per interface) | May cut small-packet latency | More network/CPU overhead; test it |
+| Close/trim listed apps | Immediately frees their RAM/CPU | Unsaved work lost when closing; trim can cause reload stutter |
+| Standby purge | Empties cached pages | Usually unnecessary; later launches reload from disk |
+| Memory compression off | Saves compression CPU | More paging; often a net loss under 16 GB RAM |
 
-### System Tweaks
-- **Stop 30+ Unnecessary Services** - Telemetry, indexing, diagnostic services
-- **Disable Background Apps** - Prevents apps from running when not in use
-- **Disable Visual Effects** - Reduces GPU overhead from Windows animations
-- **Disable Telemetry** - Stops Microsoft data collection
-- **Clear Temp Files** - Frees up disk space
+Removed in 1.1.0 because they were placebos: "force garbage collection"
+(only cleaned BoostPro itself), "high priority for games" raising BoostPro's
+own priority, "idle tasks cleanup," Prefetch disabling (slows app launches),
+and global TCP registry values Windows ignores.
 
-## Installation
+## Measure it yourself
 
-### Option 1: Installer (Recommended)
-1. Download `BoostPro_Setup.exe`
-2. Run the installer
-3. Follow the prompts
-4. Launch from Start Menu or Desktop
+1. Click **MEASURE NOW** and note RAM available, process count, running
+   services, and startup items.
+2. Click **PREVIEW (DRY RUN)** to see exactly what would change.
+3. **OPTIMIZE**, then compare the BEFORE/AFTER lines in the log.
+4. For games: benchmark the same scene/settings before and after (in-game
+   benchmark or CapFrameX), same server/map, a few runs each. One run proves
+   nothing.
+5. **RESTORE FROM SNAPSHOT** undoes recorded changes exactly. Temp files
+   already deleted and apps already closed cannot be un-deleted/un-closed —
+   the app says so instead of pretending otherwise.
 
-### Option 2: Portable
-1. Download `BoostProUI.exe`
-2. Run directly - no installation needed
-
-## Usage
-
-1. **Run as Administrator** - Required for system optimizations
-2. **Select your options** - Check/uncheck the optimizations you want
-3. **Click "OPTIMIZE NOW"** - Watch the magic happen
-4. **Game on!** - Enjoy better performance
+Snapshot and logs live in `%ProgramData%\BoostPro\`.
 
 ## Requirements
 
-- Windows 10 or Windows 11
-- Administrator privileges
-- 64-bit system
-
-## Restore Settings
-
-Click "RESTORE SETTINGS" to undo optimizations and restart stopped services.
-
-## FAQ
-
-**Q: Is this safe?**
-A: Yes! BoostPro only makes temporary changes. Services can be restarted, and registry changes can be reverted. Nothing is permanently deleted.
-
-**Q: Do I need to run this every time?**
-A: Some optimizations (like clearing RAM) should be run before gaming sessions. Others (like disabling Game DVR) persist until you restore them.
-
-**Q: Will this break anything?**
-A: The stopped services are non-essential for gaming. If you experience issues, use the Restore button.
-
-**Q: How much RAM will I get back?**
-A: Typically 2-4GB depending on your system usage.
-
-## Support
-
-Join the **Triple Threat Tactical Gaming Community** for support and updates!
-
----
+- Windows 10/11, 64-bit, Administrator (the manifest requires it)
+- Build: .NET 8 SDK on Windows — `dotnet build -c Release`
+- Tests (pure logic): `dotnet run --project tests`
 
 ## License
 
-Free to use. Created for the gaming community.
-
-**Made with love by Skeeter**
-**Triple Threat Tactical Gaming Community**
+Apache-2.0. See LICENSE.
