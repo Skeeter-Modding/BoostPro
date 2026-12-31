@@ -42,7 +42,7 @@ namespace BoostProUI
             if (!proc.WaitForExit(timeoutMs))
             {
                 try { proc.Kill(); } catch { /* already gone */ }
-                throw new TimeoutException($"{file} {args} timed out after {timeoutMs} ms");
+                throw new System.TimeoutException($"{file} {args} timed out after {timeoutMs} ms");
             }
             return (proc.ExitCode, (output + error).Trim());
         }

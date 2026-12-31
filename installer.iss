@@ -2,7 +2,7 @@
 ; Created by Skeeter - Triple Threat Tactical Gaming Community
 
 #define MyAppName "BoostPro"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.1"
 #define MyAppPublisher "Skeeter - Triple Threat Tactical Gaming Community"
 #define MyAppURL "https://discord.gg/triplethreat"
 #define MyAppExeName "BoostProUI.exe"

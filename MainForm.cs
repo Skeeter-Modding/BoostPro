@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Principal;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -14,9 +13,10 @@ namespace BoostProUI
 {
     public class MainForm : Form
     {
-        private const string CurrentVersion = "1.1.0";
+        private static readonly string CurrentVersion = UpdateRelease.FormatApplicationVersion(
+            typeof(MainForm).Assembly.GetName().Version
+            ?? throw new InvalidOperationException("Application assembly version is missing."));
         private const string GitHubRepo = "Skeeter-Modding/BoostPro";
-        private const string ReleasesUrl = "https://github.com/Skeeter-Modding/BoostPro/releases";
 
         private readonly Dictionary<string, CheckBox> _checks = new Dictionary<string, CheckBox>();
         private ComboBox _profileBox = null!;
@@ -34,7 +34,7 @@ namespace BoostProUI
             _optimizer = new Optimizer(msg => Log(msg));
             InitializeUI();
             ApplyProfile(ProfileKind.Safe);
-            Log("BoostPro 1.1.0 — honest optimizer. Safe profile is the default.");
+            Log($"BoostPro {CurrentVersion} — honest optimizer. Safe profile is the default.");
             Log("Every change records prior state to a snapshot first; Restore puts back exactly that state.");
             Log("Use Preview (dry run) to see exactly what will change. Nothing here guarantees FPS.");
             _ = CheckForUpdatesAsync();
@@ -472,23 +472,20 @@ namespace BoostProUI
                 using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
                 client.DefaultRequestHeaders.Add("User-Agent", "BoostPro-UpdateChecker");
                 string json = await client.GetStringAsync($"https://api.github.com/repos/{GitHubRepo}/releases/latest");
-                using var doc = JsonDocument.Parse(json);
-                if (doc.RootElement.TryGetProperty("tag_name", out var tag))
+                if (!UpdateRelease.TryParseLatest(json, CurrentVersion, out var release) || release == null)
                 {
-                    string latest = (tag.GetString() ?? "").TrimStart('v', 'V');
-                    if (CoreLogic.IsNewerVersion(latest, CurrentVersion) && IsHandleCreated && !IsDisposed)
-                    {
-                        BeginInvoke(new Action(() =>
-                        {
-                            var answer = MessageBox.Show(
-                                $"BoostPro {latest} is available (you have {CurrentVersion}). Open the releases page?",
-                                "Update available", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-                            if (answer == DialogResult.Yes)
-                                System.Diagnostics.Process.Start(
-                                    new System.Diagnostics.ProcessStartInfo(ReleasesUrl) { UseShellExecute = true });
-                        }));
-                    }
+                    Log("Update check complete: no newer release with a verifiable setup installer was found.");
+                    return;
                 }
+
+                Log($"BoostPro {release.Version} is available. Downloading its setup installer and verifying SHA-256…");
+                using var downloadClient = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+                downloadClient.DefaultRequestHeaders.Add("User-Agent", "BoostPro-UpdateChecker");
+                string destination = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "BoostPro", "Updates");
+                string installer = await release.DownloadInstallerAsync(downloadClient, destination);
+                Log($"Update {release.Version} downloaded and verified: {installer}. Close BoostPro and run the installer to update.");
             }
             catch (Exception ex)
             {
