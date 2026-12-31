@@ -71,6 +71,12 @@ and global TCP registry values Windows ignores.
 
 Snapshot and logs live in `%ProgramData%\BoostPro\`.
 
+BoostPro checks GitHub for a newer release at startup. When a newer release
+provides a setup installer with a SHA-256 digest, BoostPro automatically
+downloads it to `%LocalAppData%\BoostPro\Updates` and verifies the file before
+keeping it. The installer is not run automatically: close BoostPro and run the
+downloaded `BoostPro_Setup_<version>.exe` to finish updating.
+
 ## Requirements
 
 - Windows 10/11, 64-bit, Administrator (the manifest requires it)

@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="../CoreLogic.cs" Link="CoreLogic.cs" />
+    <Compile Include="../UpdateManager.cs" Link="UpdateManager.cs" />
   </ItemGroup>
 </Project>
